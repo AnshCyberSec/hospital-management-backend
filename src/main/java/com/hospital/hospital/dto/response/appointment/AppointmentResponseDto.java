@@ -13,7 +13,9 @@ import java.time.LocalTime;
 @JsonPropertyOrder({
         "id",
         "doctorId",
+        "doctorName",
         "patientId",
+        "patientName",
         "appointmentDate",
         "appointmentTime",
         "status",
@@ -22,8 +24,9 @@ import java.time.LocalTime;
 public class AppointmentResponseDto {
     private Long id;
     private Long doctorId;
+    private String doctorName;
     private Long patientId;
-
+    private String patientName;
     private LocalDate appointmentDate;
     private LocalTime appointmentTime;
 

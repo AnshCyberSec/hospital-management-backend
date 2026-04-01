@@ -50,10 +50,14 @@ public class DoctorController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<DoctorResponseDto>> getAllDoctors(@RequestParam(defaultValue = "0") int page,@RequestParam(defaultValue = "10") int size,@RequestParam(defaultValue = "id") String sortBy,@RequestParam(defaultValue = "asc") String direction){
-       Page<DoctorResponseDto> doctors =  doctorService.getAllDoctors(page,size,sortBy,direction);
+    public ResponseEntity<Page<DoctorResponseDto>> getAllDoctors(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction){
 
-       return ResponseEntity.ok(doctors);
+        Page<DoctorResponseDto> doctors = doctorService.getAllDoctors(page, size, sortBy, direction);
+        return ResponseEntity.ok(doctors);
     }
 
 }

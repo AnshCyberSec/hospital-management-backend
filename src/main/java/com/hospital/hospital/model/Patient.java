@@ -2,13 +2,15 @@ package com.hospital.hospital.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(
         name = "patients",
         uniqueConstraints = {
                 @UniqueConstraint(columnNames = "email"),
-                @UniqueConstraint(columnNames = "phone")
+                @UniqueConstraint(columnNames = "phone"),
+                @UniqueConstraint(columnNames = "user_id")
         }
 )
 @Builder
@@ -41,4 +43,27 @@ public class Patient {
 
     @Column(nullable = false)
     private Boolean active;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = true)
+    private User user;
+
+
+    private String bloodGroup;
+    private String emergencyContact;
+    private String emergencyName;
+    private String medicalHistory;
+    private String allergies;
+    private String maritalStatus;
+    private String occupation;
+    private String insuranceProvider;
+    private String insuranceNumber;
+
+    @Column(updatable = false)
+    private LocalDate registrationDate;
+
+    @PrePersist
+    protected void onCreate() {
+        registrationDate = LocalDate.now();
+    }
 }

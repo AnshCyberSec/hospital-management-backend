@@ -11,4 +11,6 @@ public class LoginResponseDto {
     private String token;
     private String username;
     private String role;
+    private Long doctorId;    // NEW: for doctor login
+    private Long patientId;   // NEW: for patient login
 }

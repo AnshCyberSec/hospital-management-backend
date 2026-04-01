@@ -69,13 +69,22 @@ public class AppointmentController {
         return ResponseEntity.ok(responseDto);
     }
 
+    @GetMapping
+    public ResponseEntity<Page<AppointmentResponseDto>> getAllAppointments(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "appointmentDate") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction
+    ) {
+        Page<AppointmentResponseDto> response = appointmentService.getAllAppointments(page, size, sortBy, direction);
+        return ResponseEntity.ok(response);
+    }
+
 
     @PutMapping("/{id}/complete")
     public ResponseEntity<AppointmentResponseDto> completeAppointment(@PathVariable long id){
         AppointmentResponseDto responseDto = appointmentService.completeAppointment(id);
         return ResponseEntity.ok(responseDto);
     }
-
-
 
 }

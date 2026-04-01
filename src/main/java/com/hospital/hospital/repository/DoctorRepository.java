@@ -12,4 +12,6 @@ public interface DoctorRepository extends JpaRepository<Doctor,Long> {
     boolean existsByEmail(String email);
 
     boolean existsByPhone(String phone);
+    Optional<Doctor> findByUserId(Long userId);
+
 }

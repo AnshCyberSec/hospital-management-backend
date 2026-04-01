@@ -20,6 +20,8 @@ public interface AppointmentService {
 
     AppointmentResponseDto completeAppointment(Long appointmentId);
 
+    Page<AppointmentResponseDto> getAllAppointments(int page, int size, String sortBy, String direction);
+
 
 
 }

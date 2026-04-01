@@ -17,87 +17,73 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class PatientServiceImpl implements PatientService {
+
     private final PatientRepository patientRepository;
+
     @Override
     public PatientResponseDto createPatient(PatientRequestDto requestDto) {
-        //Duplicate Email Check
-        if(patientRepository.existsByEmail(requestDto.getEmail())){
+        // Check if patient already exists
+        if (patientRepository.existsByEmail(requestDto.getEmail())) {
             throw new IllegalArgumentException("Patient already exists with email: " + requestDto.getEmail());
         }
-
-        //duplicate phone check
-        if(patientRepository.existsByPhone(requestDto.getPhone())){
+        if (patientRepository.existsByPhone(requestDto.getPhone())) {
             throw new IllegalArgumentException("Patient already exists with phone: " + requestDto.getPhone());
         }
 
-       Patient patient =  PatientMapper.mapToPatientEntity(requestDto);
+        // Create patient WITHOUT user (admin/receptionist creates)
+        Patient patient = PatientMapper.mapToPatientEntity(requestDto);
+        Patient savedPatient = patientRepository.save(patient);
 
-       Patient savedPatient =  patientRepository.save(patient);
-
-       return PatientMapper.mapToPatientResponseDto(savedPatient);
+        return PatientMapper.mapToPatientResponseDto(savedPatient);
     }
 
     @Override
     public PatientResponseDto getPatientById(Long patientId) {
         Patient patient = patientRepository.findByIdAndActiveTrue(patientId)
-                .orElseThrow(()-> new ResourceNotFoundException("Patient not found with id: " + patientId));
-
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
         return PatientMapper.mapToPatientResponseDto(patient);
     }
 
     @Override
     public PatientResponseDto updatePatient(Long patientId, PatientRequestDto requestDto) {
         Patient existingPatient = patientRepository.findByIdAndActiveTrue(patientId)
-                .orElseThrow(()-> new ResourceNotFoundException("Patient not found with id: " + patientId));
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
 
-
-        if(requestDto.getName() != null){
+        if (requestDto.getName() != null) {
             existingPatient.setName(requestDto.getName());
         }
-
-        if(requestDto.getAge() != null){
+        if (requestDto.getAge() != null) {
             existingPatient.setAge(requestDto.getAge());
         }
-
-        if (requestDto.getGender() != null){
+        if (requestDto.getGender() != null) {
             existingPatient.setGender(requestDto.getGender());
         }
-
-        if(requestDto.getAddress() != null){
+        if (requestDto.getAddress() != null) {
             existingPatient.setAddress(requestDto.getAddress());
         }
 
-
-        if(requestDto.getEmail() != null && !requestDto.getEmail().equals(existingPatient.getEmail())) {
-
+        if (requestDto.getEmail() != null && !requestDto.getEmail().equals(existingPatient.getEmail())) {
             if (patientRepository.existsByEmail(requestDto.getEmail())) {
-                throw new IllegalArgumentException(
-                        "Patient already exists with email: " + requestDto.getEmail()
-                );
+                throw new IllegalArgumentException("Patient already exists with email: " + requestDto.getEmail());
             }
             existingPatient.setEmail(requestDto.getEmail());
         }
-            if(requestDto.getPhone() != null && !requestDto.getPhone().equals(existingPatient.getPhone())){
-                if(patientRepository.existsByPhone(requestDto.getPhone())){
-                    throw new IllegalArgumentException(
-                            "Patient already exists with phone: " + requestDto.getPhone()
-                    );
-                }
-                existingPatient.setPhone(requestDto.getPhone());
-            }
-            Patient updatePatient = patientRepository.save(existingPatient);
 
-            return PatientMapper.mapToPatientResponseDto(updatePatient);
+        if (requestDto.getPhone() != null && !requestDto.getPhone().equals(existingPatient.getPhone())) {
+            if (patientRepository.existsByPhone(requestDto.getPhone())) {
+                throw new IllegalArgumentException("Patient already exists with phone: " + requestDto.getPhone());
+            }
+            existingPatient.setPhone(requestDto.getPhone());
         }
 
-
-
+        Patient updatedPatient = patientRepository.save(existingPatient);
+        return PatientMapper.mapToPatientResponseDto(updatedPatient);
+    }
 
     @Override
     public void deletePatient(long patientId) {
         Patient patient = patientRepository.findByIdAndActiveTrue(patientId)
-                .orElseThrow(()-> new ResourceNotFoundException("Patient not found with id: " + patientId));
-
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
         patient.setActive(false);
         patientRepository.save(patient);
     }
@@ -107,11 +93,8 @@ public class PatientServiceImpl implements PatientService {
         Sort sort = direction.equalsIgnoreCase("desc")
                 ? Sort.by(sortBy).descending()
                 : Sort.by(sortBy).ascending();
-
-        Pageable pageable = PageRequest.of(page,size,sort);
-
+        Pageable pageable = PageRequest.of(page, size, sort);
         Page<Patient> patientPage = patientRepository.findAll(pageable);
-
         return patientPage.map(PatientMapper::mapToPatientResponseDto);
     }
 }
